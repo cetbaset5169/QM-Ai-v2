@@ -1,0 +1,18 @@
+# Do not commit controlled source materials or personal records.
+sources/
+extracted/
+records/
+backups/
+private/
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.json
+!manifest.webmanifest
+*.log
+.env*
+.DS_Store
+node_modules/
