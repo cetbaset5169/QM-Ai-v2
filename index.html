@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14243e">
-<title>QM-Ai · AMTO</title>
+<title>QM-Ai v3 · AMTO</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,15 +16,16 @@
 <div class="sidefoot"><div class="mini-avatar">QM</div><div><b>Quality Manager</b><small>Ruang kerja peribadi</small></div></div>
 </aside>
 <div class="main">
-<header class="topbar"><button class="iconbtn menu" id="menu" aria-label="Buka menu">☰</button><div class="breadcrumb">AMTO <span>/</span> <strong id="crumb">Dashboard</strong></div><div class="topactions"><select id="language" class="language" aria-label="Language / Bahasa"><option value="dual">BM + EN</option><option value="ms">BM</option><option value="en">EN</option></select><span id="saved" class="saved"><i></i> Disimpan pada peranti</span><button class="btn light small" data-action="print">▤ Cetak</button><button class="btn gold small" data-action="addTask">＋ Tugas</button></div></header>
+<header class="topbar"><button class="iconbtn menu" id="menu" aria-label="Buka menu">☰</button><div class="breadcrumb">AMTO <span>/</span> <strong id="crumb">Dashboard</strong></div><div class="topactions"><select id="language" class="language" aria-label="Language / Bahasa"><option value="dual">EN + BM</option><option value="ms">BM</option><option value="en">EN</option></select><span id="saved" class="saved"><i></i> Disimpan pada peranti</span><button class="btn light small" data-action="print">▤ Cetak</button><button class="btn gold small" data-action="addTask">＋ Tugas</button></div></header>
 <main id="content" tabindex="-1"></main>
 <footer class="footer"><span>QM-Ai · Aircraft Maintenance Training Organisation</span><span>Semak semua rekod dengan dokumen terkawal sebelum kegunaan rasmi.</span></footer>
 </div>
 </div>
 <div id="overlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialoghead"><h2 id="dialogTitle"></h2><button class="iconbtn" data-action="closeDialog" aria-label="Tutup">×</button></div><form id="dialogForm"><div id="dialogFields" class="fields"></div><div class="dialogfoot"><button class="btn light" type="button" data-action="closeDialog">Batal</button><button class="btn primary" type="submit">Simpan</button></div></form></section></div>
-<div id="toast" class="toast" role="status" hidden></div><input type="file" id="importFile" accept=".json,application/json" hidden>
+<div id="toast" class="toast" role="status" hidden></div><input type="file" id="importFile" accept=".json,application/json" hidden><input type="file" id="photoPackInput" accept=".json,application/json" hidden>
 <div id="printarea"></div>
 <script src="i18n.js" defer></script>
 <script src="duties.js" defer></script>
+<script src="folder.js" defer></script>
 <script src="app.js" defer></script>
 </body></html>

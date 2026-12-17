@@ -348,38 +348,43 @@ function english(value){
 function translate(value) {
   if(typeof value!=="string")return value;
   const en=english(value);
-  return language==="en"?en:language==="ms"||en===value?value:value+" / "+en;
+  return language==="en"?en:language==="ms"||en===value?value:en+" / "+value;
 }
 function locale(){return language==="en"?"en-GB":"ms-MY";}
 const localisedNodes=new WeakMap(),localisedAttrs=new WeakMap();
+function updateLanguagePair(el){
+ const bm=el.dataset.original,en=english(bm);
+ el.replaceChildren();
+ if(language!=="ms"){let e=document.createElement("span");e.className="lang-en";e.lang="en";e.textContent=en;el.append(e)}
+ if(language!=="en"){let m=document.createElement("span");m.className="lang-ms";m.lang="ms";m.textContent=bm;el.append(m)}
+}
 function localiseUI(root=document.body){
-  if(!root)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let node;
-  while(node=walker.nextNode()){
-    const par=node.parentElement;
-    if(!par || par.closest("script,style,textarea,#language,.glossary-table") || (root===document.body && par.closest("#printarea")))continue;
-    const prior=localisedNodes.get(node);
-    const original=prior&&node.nodeValue===prior.last?prior.original:node.nodeValue;
-    if(!original.trim())continue;
-    let core=original.trim();const t=translate(core);
-    const last=original.replace(core,t);
-    if(node.nodeValue!==last)node.nodeValue=last;
-    localisedNodes.set(node,{original,last});
+ if(!root)return;
+ for(const pair of root.querySelectorAll(".lang-pair[data-original]"))updateLanguagePair(pair);
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+ let node;
+ while(node=walker.nextNode())nodes.push(node);
+ for(node of nodes){
+  const par=node.parentElement;
+  if(!par || par.closest("script,style,textarea,#language,.glossary-table,.lang-pair,.file-meta,.record-value") || (root===document.body && par.closest("#printarea")))continue;
+  const old=localisedNodes.get(node),original=old&&node.nodeValue===old.last?old.original:node.nodeValue,core=original.trim();
+  if(!core)continue;
+  const en=english(core);
+  // Native select options cannot display multi-line rich text. Keep English first in plain text.
+  if(par.closest("option,title")){
+    const last=original.replace(core,translate(core));if(node.nodeValue!==last)node.nodeValue=last;localisedNodes.set(node,{original,last});continue;
   }
-  for(const el of root.querySelectorAll("[placeholder],[aria-label],[title]")){
-    if(el.id==="language")continue;
-    let known=localisedAttrs.get(el)||{};
-    for(const attr of ["placeholder","aria-label","title"]){
-      if(!el.hasAttribute(attr))continue;
-      let val=el.getAttribute(attr),prev=known[attr],original=prev&&val===prev.last?prev.original:val,last=translate(original);
-      if(last!==val)el.setAttribute(attr,last);
-      known[attr]={original,last};
-    }
-    localisedAttrs.set(el,known);
-  }
-  document.documentElement.lang=language==="en"?"en":"ms";
-  document.body.dataset.language=language;
+  if(en===core)continue;
+  const pair=document.createElement("span");pair.className="lang-pair";pair.dataset.original=core;updateLanguagePair(pair);
+  const leading=original.match(/^\s*/)[0],trailing=original.match(/\s*$/)[0];
+  if(leading||trailing){const frag=document.createDocumentFragment();if(leading)frag.append(document.createTextNode(leading));frag.append(pair);if(trailing)frag.append(document.createTextNode(trailing));node.replaceWith(frag)}else node.replaceWith(pair);
+ }
+ for(const el of root.querySelectorAll("[placeholder],[aria-label],[title]")){
+  if(el.id==="language")continue;let known=localisedAttrs.get(el)||{};
+  for(const attr of ["placeholder","aria-label","title"]){if(!el.hasAttribute(attr))continue;let val=el.getAttribute(attr),prev=known[attr],original=prev&&val===prev.last?prev.original:val,last=translate(original);if(last!==val)el.setAttribute(attr,last);known[attr]={original,last}}
+  localisedAttrs.set(el,known);
+ }
+ document.documentElement.lang=language==="ms"?"ms":"en";document.body.dataset.language=language;
 }
 function initLanguage(){
   const select=document.getElementById("language");select.value=language;

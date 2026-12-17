@@ -1,13 +1,13 @@
-# QM-Ai | Quality Management System (QMS)
+# QM-Ai v3 | Quality Management System (QMS)
 
 A bilingual browser-based AMTO quality management workspace. / Ruang kerja pengurusan kualiti AMTO dalam dua bahasa.
 
 ## Use / Penggunaan
 
 1. Open `index.html` in a modern browser, or serve this folder using `python -m http.server 8000`.
-2. Choose **BM**, **EN** or **BM + EN** at the top. The default is bilingual.
+2. Choose **BM**, **EN** or **EN + BM** at the top. The default is bilingual: English in black above the Malay translation in green.
 3. Enter approved personnel, appointments, evidence and audit/meeting records locally.
-4. Export Excel, PDF or JSON backup when authorised. Import a trusted JSON backup to restore the workspace.
+4. Export Excel, PDF or full JSON backup (including local attachments) when authorised. Import a trusted JSON backup to restore the workspace.
 
 ## GitHub repository / Repositori GitHub
 
@@ -32,11 +32,11 @@ The initial task register is built from the administrative duty and responsibili
 
 ## Data / Data
 
-- Personal and audit records entered in the application are stored in the browser's localStorage on the current origin. They are not transmitted by the app. Browser storage is not an approved classified-information system.
+- Personal and audit record metadata entered in the application are stored in the browser's localStorage on the current origin. Uploaded photographs and documents are stored as local IndexedDB Blob records. They are not transmitted by the app. Browser storage is not an approved classified-information system.
 - No actual people or certificates are pre-populated. Do not enter controlled or personal data unless the device and deployment are approved for that information.
 - The language selector changes interface labels, recognised template phrases and report headings. Free-text entries remain as entered; the app does not automatically translate arbitrary user-written records.
-- Backups are plain JSON; treat them as sensitive and keep them outside the repository. PDF/Excel exports contain local records.
-- Existing QM-Ai JSON backup schema version 1 remains compatible, but import replaces local records. Review the data and only import it into an approved environment.
+- Full backups include attached files and photographs as plain JSON; treat them as sensitive and keep them outside the repository. PDF/Excel exports contain local records.
+- Existing QM-Ai JSON backup schema version 1 remains compatible, but importing a backup replaces local records and attached files after confirmation. Review the data and only import it into an approved environment.
 
 ## Structure
 
@@ -44,6 +44,7 @@ The initial task register is built from the administrative duty and responsibili
 - `style.css`: responsive layout
 - `app.js`: working registers, persistence, search, exports and operations
 - `duties.js`: expanded role-by-role bilingual reference task catalogue
+- `folder.js`: individual personnel record folder, local file storage, passport photo import, print and attachment backup
 - `i18n.js`: bilingual terminology dictionary and glossary
 - `manifest.webmanifest`: application metadata
 - `.gitignore`: excludes common exports, backup files and raw documents
@@ -52,3 +53,32 @@ The initial task register is built from the administrative duty and responsibili
 Run `node tests/smoke.cjs` in the repository root. This test uses a mocked DOM; full visual/browser acceptance testing is required before release.
 
 **Status / Status:** Draft working template; subject to QM validation. Not an official controlled document.
+
+## Version 3: individual Personnel Record Folder
+
+Open **Personnel & Auditors → Open Personnel Record Folder**, or select **Personnel Record Folder** in the navigation. The folder consists of 10 logical sections:
+
+1. Cover Page — 35 × 50 mm passport photograph layout, appointment details, Initial Assessment Date, Last Assessment Date, Next Due Date and record reference.
+2. Terms of Reference (TOR) — referenced duties for the selected role, additional notes, acknowledgement/approval dates and signed TOR attachment.
+3. Personnel Record & QTE — date of birth, personnel number, experience, qualifications, scope of activity, assignment dates and supporting records.
+4. Qualification Certificates.
+5. Appointment Letter / Memo.
+6. Certificate of Competency / Authorisation.
+7. Assessment / Approval Forms.
+8. Training History & Subsequent Training, including competency training record.
+9. Audit Record (where applicable).
+10. Other Supporting Documents.
+
+The arrangement is a working folder template inspired by supplied record categories in TIM 5.6–5.10, TIM 2.4–2.7, MTOE 2.4.3 and MSTAR 147.A.110/AMC. It is not an officially approved cover page or controlled form; use authentic approved documents as attachments. Next Due is entered manually, and appears in the calendar; no approval or deadline is inferred.
+
+**Do not commit the private photo pack, backup JSON, actual personnel names, service numbers or supporting documents to GitHub.** The application provides a local import function for a separate photo pack so photos can be selected by role without transmitting them to GitHub. Actual personnel records should use an approved environment; the local browser database is not encrypted or authenticated by this application.
+
+For each document, choose the applicable page and add one or more PDF, JPG, PNG, WEBP, Word or Excel files (20 MB per file, 5 MB per passport photo; also subject to available browser storage). Use Print page or Print folder for an A4 portrait record layout; printed documents are indexed rather than embedded, and lengthy TOR may flow onto multiple physical sheets. Office/PDF files are downloadable separately. Only the web UI and browser print layouts use coloured bilingual styling; spreadsheet/direct PDF exports use plain text with English first. In select menus, browser limitations mean the bilingual text is shown on one line.
+
+### Updating an existing v2 site
+
+1. Export a v2 JSON backup first. Keep it private and local.
+2. Replace the source files with the v3 package at the **same URL/origin**. The localStorage key was intentionally preserved, so existing saved records are retained when using the same browser.
+3. Refresh the site. Open a personnel folder and enter verified dates; upload local files only if authorised.
+4. For the separate photo pack, use the **Import photo pack** button within Personnel Record Folder. It replaces only the ten matching roles' photographs, not personnel metadata, duties, dates or documents.
+5. Use Full JSON Backup for subsequent updates. It includes photo and document bytes, unlike the v2 backup.
